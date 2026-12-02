@@ -12,7 +12,7 @@ namespace ConsoleApp1
     /// </summary>
     public class ConsoleView : IView
     {
-        private IReadOnlyList<WaterBottleDto> lastBottles = new List<WaterBottleDto>();
+        private List<object[]> lastRows = new List<object[]>();
 
         /// <summary>Запрошено добавление бутылки воды.</summary>
         public event EventHandler<WaterBottleInputEventArgs> AddWaterBottleRequested;
@@ -82,13 +82,13 @@ namespace ConsoleApp1
         }
 
         /// <summary>
-        /// Отобразить список бутылок воды.
+        /// Перерисовать представление данными, переданными моделью.
         /// </summary>
-        public void ShowWaterBottles(IReadOnlyList<WaterBottleDto> bottles)
+        public void RedrawForm(IEnumerable<IEnumerable<object>> data)
         {
-            lastBottles = bottles;
+            lastRows = data.Select(row => row.ToArray()).ToList();
 
-            if (bottles.Count == 0)
+            if (lastRows.Count == 0)
             {
                 Console.WriteLine("Список пуст.");
                 return;
@@ -96,10 +96,10 @@ namespace ConsoleApp1
 
             Console.WriteLine(
                 $"{"ID",-5} {"Название",-25} {"Бренд",-18} {"Объём, л",10} {"Цена, руб.",12}");
-            foreach (WaterBottleDto bottle in bottles)
+            foreach (object[] row in lastRows)
             {
                 Console.WriteLine(
-                    $"{bottle.ID,-5} {bottle.Name,-25} {bottle.Brand,-18} {bottle.Volume,10:F2} {bottle.Price,12:F2}");
+                    $"{row[0],-5} {row[1],-25} {row[2],-18} {Convert.ToDecimal(row[3]),10:F2} {Convert.ToDecimal(row[4]),12:F2}");
             }
         }
 
@@ -218,18 +218,18 @@ namespace ConsoleApp1
             Console.Write("Введите ID бутылки для изменения: ");
             string idText = Console.ReadLine();
 
-            WaterBottleDto existing = FindBottle(idText);
+            object[] existing = FindRow(idText);
 
-            Console.Write($"Название [{existing?.Name ?? ""}]: ");
+            Console.Write($"Название [{existing?[1] ?? ""}]: ");
             string name = Console.ReadLine();
 
-            Console.Write($"Бренд [{existing?.Brand ?? ""}]: ");
+            Console.Write($"Бренд [{existing?[2] ?? ""}]: ");
             string brand = Console.ReadLine();
 
-            Console.Write($"Объём [{existing?.Volume.ToString("F2") ?? ""}]: ");
+            Console.Write($"Объём [{FormatNumber(existing, 3)}]: ");
             string volume = Console.ReadLine();
 
-            Console.Write($"Цена [{existing?.Price.ToString("F2") ?? ""}]: ");
+            Console.Write($"Цена [{FormatNumber(existing, 4)}]: ");
             string price = Console.ReadLine();
 
             UpdateWaterBottleRequested?.Invoke(
@@ -237,13 +237,20 @@ namespace ConsoleApp1
                 new WaterBottleInputEventArgs(idText, name, brand, volume, price));
         }
 
-        private WaterBottleDto FindBottle(string idText)
+        private object[] FindRow(string idText)
         {
             int id;
             if (!int.TryParse(idText, out id))
                 return null;
 
-            return lastBottles.FirstOrDefault(bottle => bottle.ID == id);
+            return lastRows.FirstOrDefault(row => Convert.ToInt32(row[0]) == id);
+        }
+
+        private static string FormatNumber(object[] row, int index)
+        {
+            return row == null
+                ? string.Empty
+                : Convert.ToDecimal(row[index]).ToString("F2");
         }
     }
 }

@@ -1,6 +1,7 @@
 ﻿using Shared;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace WindowsFormsApp1
@@ -8,7 +9,7 @@ namespace WindowsFormsApp1
     /// <summary>
     /// Главная форма приложения. В архитектуре MVP является пассивным
     /// представлением: не содержит бизнес-логики, сообщает события
-    /// Presenter'у и отображает переданные ему DTO.
+    /// Presenter'у и отображает переданные ему данные.
     /// </summary>
     public partial class Form1 : Form, IView
     {
@@ -47,19 +48,15 @@ namespace WindowsFormsApp1
         }
 
         /// <summary>
-        /// Отобразить список бутылок воды в таблице.
+        /// Перерисовать форму данными, переданными моделью.
         /// </summary>
-        public void ShowWaterBottles(IReadOnlyList<WaterBottleDto> bottles)
+        public void RedrawForm(IEnumerable<IEnumerable<object>> data)
         {
             dataGridView1.Rows.Clear();
-            foreach (WaterBottleDto bottle in bottles)
+
+            foreach (IEnumerable<object> row in data)
             {
-                dataGridView1.Rows.Add(
-                    bottle.ID,
-                    bottle.Name,
-                    bottle.Brand,
-                    bottle.Volume,
-                    bottle.Price);
+                dataGridView1.Rows.Add(row.ToArray());
             }
         }
 

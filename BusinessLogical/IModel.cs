@@ -13,9 +13,11 @@ namespace BusinessLogical
     {
         /// <summary>
         /// Событие изменения данных. Вызывается после добавления,
-        /// удаления или изменения бутылки воды.
+        /// удаления или изменения бутылки воды и передаёт представлению
+        /// готовые строки данных.
+        /// На него напрямую подписывается метод RedrawForm представления.
         /// </summary>
-        event EventHandler DataChanged;
+        event Action<IEnumerable<IEnumerable<object>>> DataChanged;
 
         /// <summary>
         /// Добавить бутылку воды, если бутылки с таким идентификатором ещё нет.
@@ -38,6 +40,11 @@ namespace BusinessLogical
         /// Список бутылок; если бутылок нет - пустой список.
         /// </returns>
         List<WaterBottle> GetAll();
+
+        /// <summary>
+        /// Загрузить данные и передать их представлению через событие DataChanged.
+        /// </summary>
+        void LoadData();
 
         /// <summary>
         /// Удалить бутылку воды по идентификатору.

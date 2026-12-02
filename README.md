@@ -60,7 +60,7 @@ Presenter.exe --console
 ## Что изменено по сравнению с исходником
 
 - `Worker` → `WaterBottle`; `Department` → `Brand`; `Salary` → `Price`; добавлен `Volume`.
-- `WorkerDto` → `WaterBottleDto`, `WorkerInputEventArgs` → `WaterBottleInputEventArgs`,
+- `WorkerInputEventArgs` → `WaterBottleInputEventArgs`,
   `WorkerIdEventArgs` → `WaterBottleIdEventArgs`.
 - `DepartmentCountDto` → `BrandCountDto`,
   `DepartmentAverageSalaryDto` → `BrandAveragePriceDto`.
@@ -73,3 +73,10 @@ Presenter.exe --console
 - Таблица БД: `Workers` → `WaterBottles`, `DbSet<Worker> Workers` → `DbSet<WaterBottle> WaterBottles`.
 - Обновлены все три WinForms-формы, консольное меню, подписи полей и заголовки отчётов.
 - Добавлена проверка объёма и цены (положительное число, поддерживается и `0,5`, и `0.5`).
+- Подписка модели на перерисовку вида сделана по лекции:
+  `model.DataChanged += view.RedrawForm;`
+  (для этого `DataChanged` имеет тип
+  `Action<IEnumerable<IEnumerable<object>>>`, а `IView.RedrawForm` принимает
+  готовые строки данных).
+- Метода `RefreshWaterBottles` в презентере нет: данные для таблицы
+  формирует модель и передаёт их через `DataChanged` напрямую в `RedrawForm`.

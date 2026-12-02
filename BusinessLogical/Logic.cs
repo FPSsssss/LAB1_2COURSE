@@ -15,8 +15,9 @@ namespace BusinessLogical
     {
         /// <summary>
         /// Событие уведомления об изменении данных.
+        /// Передаёт представлению готовые строки данных.
         /// </summary>
-        public event EventHandler DataChanged;
+        public event Action<IEnumerable<IEnumerable<object>>> DataChanged;
 
         /// <summary>Репозиторий для работы с бутылками воды.</summary>
         private readonly IRepository<WaterBottle> repository;
@@ -81,6 +82,14 @@ namespace BusinessLogical
         }
 
         /// <summary>
+        /// Загрузить данные и передать их представлению через событие DataChanged.
+        /// </summary>
+        public void LoadData()
+        {
+            RaiseDataChanged();
+        }
+
+        /// <summary>
         /// Удалить бутылку воды по идентификатору.
         /// </summary>
         /// <param name="id">Идентификатор удаляемой бутылки.</param>
@@ -125,11 +134,35 @@ namespace BusinessLogical
         }
 
         /// <summary>
-        /// Уведомить подписчиков (Presenter) об изменении данных.
+        /// Уведомить подписчиков (Presenter/View) об изменении данных,
+        /// передав им готовые строки для отображения.
         /// </summary>
         private void RaiseDataChanged()
         {
-            DataChanged?.Invoke(this, EventArgs.Empty);
+            DataChanged?.Invoke(BuildRows());
+        }
+
+        /// <summary>
+        /// Упаковать сущности в строки данных для представления:
+        /// ID, название, бренд, объём, цена.
+        /// </summary>
+        private IEnumerable<IEnumerable<object>> BuildRows()
+        {
+            var rows = new List<IEnumerable<object>>();
+
+            foreach (var bottle in repository.ReadAll().OrderBy(bottle => bottle.ID))
+            {
+                rows.Add(new object[]
+                {
+                    bottle.ID,
+                    bottle.Name,
+                    bottle.Brand,
+                    bottle.Volume,
+                    bottle.Price
+                });
+            }
+
+            return rows;
         }
 
         /// <summary>

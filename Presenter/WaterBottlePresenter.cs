@@ -28,14 +28,14 @@ namespace Presenter
             this.view = view ?? throw new ArgumentNullException(nameof(view));
             this.model = model ?? throw new ArgumentNullException(nameof(model));
 
+            model.DataChanged += view.RedrawForm;
+
             view.AddWaterBottleRequested += OnAddWaterBottleReq;
             view.UpdateWaterBottleRequested += OnUpdateWaterBottleReq;
             view.DeleteWaterBottleRequested += OnDeleteWaterBottleReq;
             view.ShowWaterBottlesRequested += OnShowWaterBottlesReq;
             view.ShowBrandCountsRequested += OnShowBrandCountsReq;
             view.ShowAveragePricesRequested += OnShowAvgPricesReq;
-
-            model.DataChanged += OnDataChanged;
         }
 
         private void OnAddWaterBottleReq(object sender, WaterBottleInputEventArgs e)
@@ -169,7 +169,7 @@ namespace Presenter
 
         private void OnShowWaterBottlesReq(object sender, EventArgs e)
         {
-            RefreshWaterBottles();
+            model.LoadData();
         }
 
         private void OnShowBrandCountsReq(object sender, EventArgs e)
@@ -190,34 +190,6 @@ namespace Presenter
                 .ToList();
 
             view.ShowAveragePrices(items);
-        }
-
-        /// <summary>
-        /// Реакция на изменение данных: обновить список во View.
-        /// </summary>
-        private void OnDataChanged(object sender, EventArgs e)
-        {
-            RefreshWaterBottles();
-        }
-
-        /// <summary>
-        /// Получить список бутылок из модели, преобразовать в DTO и передать View.
-        /// </summary>
-        private void RefreshWaterBottles()
-        {
-            List<WaterBottleDto> bottles = model.GetAll()
-                .Select(bottle => new WaterBottleDto
-                {
-                    ID = bottle.ID,
-                    Name = bottle.Name,
-                    Brand = bottle.Brand,
-                    Volume = bottle.Volume,
-                    Price = bottle.Price
-                })
-                .OrderBy(bottle => bottle.ID)
-                .ToList();
-
-            view.ShowWaterBottles(bottles);
         }
 
         private static bool TryParseId(string value, out int id)

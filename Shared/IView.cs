@@ -41,10 +41,13 @@ namespace Shared
         event EventHandler ShowAveragePricesRequested;
 
         /// <summary>
-        /// Отобразить список бутылок воды.
+        /// Перерисовать представление данными, переданными моделью.
+        /// На этот метод напрямую подписывается событие IModel.DataChanged.
         /// </summary>
-        /// <param name="bottles">Список бутылок для отображения.</param>
-        void ShowWaterBottles(IReadOnlyList<WaterBottleDto> bottles);
+        /// <param name="data">
+        /// Строки данных: ID, название, бренд, объём, цена.
+        /// </param>
+        void RedrawForm(IEnumerable<IEnumerable<object>> data);
 
         /// <summary>
         /// Отобразить отчёт о количестве бутылок по брендам.
